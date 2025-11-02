@@ -8,7 +8,7 @@ func (api *Api) BindRoutes() {
 			r.Route("/users/", func(r chi.Router) {
 				r.Post("/signup", api.handleSignupUser)
 				r.Post("/login", api.handleLoginUser)
-				r.Post("logout", api.handleLogoutUser)
+				r.Post("/logout", api.handleLogoutUser)
 			})
 		})
 	})
