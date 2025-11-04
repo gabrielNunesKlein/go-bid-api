@@ -8,7 +8,7 @@ import (
 type CreateUserReq struct {
 	UserName     string `json:"user_name"`
 	Email        string `json:"email"`
-	Password 	 string `json:"passwordh"`
+	Password 	 string `json:"password"`
 	Bio          string `json:"bio"`
 }
 
@@ -25,7 +25,7 @@ func (req CreateUserReq) Valid(ctx context.Context) validator.Evaluator {
 		validator.MinChars(req.Bio, 10) &&
 		validator.MaxChars(req.Bio, 255), "bio", "this field must have a length between 10 and 255")
 		
-	eval.CheckField(validator.MaxChars(req.Password, 8), "password", "password must be bigger than 8 chars")
+	eval.CheckField(validator.MinChars(req.Password, 8), "password", "password must be bigger than 8 chars")
 
 	return eval
 }
