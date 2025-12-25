@@ -13,6 +13,8 @@ import (
 func (api *Api) handleSubscribeUserToAuction(w http.ResponseWriter, r *http.Request) {
 	rawProductId := chi.URLParam(r, "product_id")
 
+	print("AQUI >>> ", rawProductId)
+
 	product_id, err := uuid.Parse(rawProductId)
 	if err != nil {
 		jsonutils.EncodeJson(w, r, http.StatusBadRequest, map[string]any{
@@ -47,12 +49,33 @@ func (api *Api) handleSubscribeUserToAuction(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	coon, err := api.WsUpgrader.Upgrade(w, r, nil)
+	api.AuctionLobby.Lock()
+	room, ok := api.AuctionLobby.Rooms[product_id]
+	api.AuctionLobby.Unlock()
+
+	if !ok {
+		jsonutils.EncodeJson(w, r, http.StatusBadRequest, map[string]any{
+			"message": "the auction has ended",
+		})
+
+		return
+	}
+
+	conn, err := api.WsUpgrader.Upgrade(w, r, nil)
 	
 	if err != nil {
 		jsonutils.EncodeJson(w, r, http.StatusInternalServerError, map[string]any{
 			"message": "could not upgrade connection to a websocket protocol",
 		})
 		return
+	}
+
+	client := services.NewClient(room, conn, userId)
+
+	room.Register <- client
+	// go client.ReaEventLoop()
+	// go client.WriteEventLoop()
+
+	for {
 	}
 }

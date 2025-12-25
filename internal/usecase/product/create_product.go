@@ -31,7 +31,7 @@ func (req CreateProductReq) Valid(ctx context.Context) validator.Evaluator {
 
 	eval.CheckField(req.Baseprice > 0, "baseprice", "this field must be greater than 0")
 
-	//eval.CheckField(req.AuctionEnd.Sub(time.Now()) >= minAuctionDuration, "auction_end", "must be at least two hours duration")
+	eval.CheckField(req.AuctionEnd.Sub(time.Now().UTC()) >= minAuctionDuration, "auction_end", "must be at least two hours duration")
 
 	return eval
 }
